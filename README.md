@@ -2,7 +2,7 @@
 
 A proximity-triggered PIN-access prototype built around the **LPC1768 ARM Cortex-M3** training kit, an HC-SR04 ultrasonic sensor, a 4×4 keypad, a 16×2 LCD, an MG90S servo, and a buzzer.
 
-**Project status:** our original group project was implemented on the embedded kit. This repository provides a revised, reconstructed firmware implementation based on the project synopsis and viva guide. Its portable control logic has passed host tests; the revised peripheral drivers still require a Keil target build and validation on the actual kit. The original complete source was not available for a line-by-line comparison.
+**Project status:** our original group project was implemented on the embedded kit. This repository provides a revised, reconstructed firmware implementation based on the project synopsis and viva guide. The control logic passes host tests, and GitHub Actions compiles and links the full firmware for Cortex-M3 with Arm GNU. The revised firmware still needs a Keil target build and validation on the actual kit. The original complete source was not available for a line-by-line comparison.
 
 ## Operation
 

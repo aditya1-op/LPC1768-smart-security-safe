@@ -10,12 +10,13 @@ Date: 1 December 2026.
 | Native state-machine test execution | Passed | Assertions listed below hold for tested inputs |
 | AddressSanitizer and UndefinedBehaviorSanitizer execution | Passed with leak detection disabled | No reported address/undefined-behavior errors in these test paths; leak detection is incompatible with this execution environment |
 | Host GCC syntax check of `board.c` and `main.c` against NXP LPC17xx/CMSIS headers | Passed | Peripheral register names and C types resolve; this is not an ARM build |
-| ARM/Keil target compile and link | Pending | Requires the intended device support and compiler |
+| Arm GNU Cortex-M3 compile and link | Passed in GitHub Actions | Builds all application sources with LPC1768 device support and checks the linked interrupt vectors |
+| Keil target compile and link | Pending | Requires the intended Keil device support and compiler |
 | Revised firmware flashed onto physical LPC1768 | Pending | Requires the actual trainer and peripherals |
 
 Native tests cover initial locked state, rejection of invalid presence samples, consecutive close detection, valid and wrong PINs, partial and overlong submissions, ignored non-numeric keys, input clearing, fixed entry timeout, exact deadline precedence, five-second relock, persistent failures across move-away/timeouts, alarm and cooldown, lockout bypass attempts, distance hysteresis, missing-echo re-arming, and millisecond wraparound.
 
-The driver syntax check used `LPC17xx.h` and `system_LPC17xx.h` from ARMmbed/mbed-os `targets/TARGET_NXP/TARGET_LPC176X/device/`, and its `cmsis/CMSIS_5/CMSIS/TARGET_CORTEX_M/Include/` headers. GCC was run with `-fsyntax-only`; host-pointer-width warnings in vendor headers were suppressed. No target assembly or linking was performed. Vendor files are not included in this repository.
+The driver syntax check used `LPC17xx.h` and `system_LPC17xx.h` from ARMmbed/mbed-os `targets/TARGET_NXP/TARGET_LPC176X/device/`, and its `cmsis/CMSIS_5/CMSIS/TARGET_CORTEX_M/Include/` headers. GCC was run with `-fsyntax-only`; host-pointer-width warnings in vendor headers were suppressed. The separate Arm GNU job assembles the vendor startup and links the firmware using the LPC1768 memory map. That validation build uses bare-metal Newlib stubs and emits warnings for unused file I/O syscalls. Vendor files are downloaded at a pinned revision for CI.
 
 The original project is described as implemented on the kit in the supplied material and by the team. No fresh measurements or live observations of this revised code are claimed. No percentage improvement or measured reliability figure is available.
 
