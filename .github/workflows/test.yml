@@ -9,3 +9,46 @@ jobs:
       - uses: actions/checkout@v6.0.3
       - name: Build and test state machine
         run: make test
+  arm-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6.0.3
+      - name: Install Arm GNU toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Fetch LPC1768 device support
+        env:
+          MBED_REF: d723bf9e55415433e108124ee6d36337feddf1b8
+        run: |
+          base="https://raw.githubusercontent.com/ARMmbed/mbed-os/${MBED_REF}"
+          device="targets/TARGET_NXP/TARGET_LPC176X/device"
+          core="cmsis/CMSIS_5/CMSIS/TARGET_CORTEX_M/Include"
+          mkdir -p build/vendor
+          for file in LPC17xx.h system_LPC17xx.h system_LPC17xx.c TOOLCHAIN_GCC_ARM/startup_LPC17xx.S TOOLCHAIN_GCC_ARM/LPC1768.ld; do
+            curl --fail --silent --show-error --retry 3 "$base/$device/$file" -o "build/vendor/${file##*/}"
+          done
+          for file in core_cm3.h cmsis_version.h cmsis_compiler.h cmsis_gcc.h mpu_armv7.h; do
+            curl --fail --silent --show-error --retry 3 "$base/$core/$file" -o "build/vendor/$file"
+          done
+      - name: Compile and link Cortex-M3 firmware
+        shell: bash
+        run: |
+          cc=arm-none-eabi-gcc
+          flags=(-mcpu=cortex-m3 -mthumb -Os -ffunction-sections -fdata-sections)
+          "$cc" -E -P -x c build/vendor/LPC1768.ld -o build/lpc1768.ld
+          for source in src/*.c; do
+            "$cc" "${flags[@]}" -std=c99 -Wall -Wextra -Werror -Iinclude -isystem build/vendor \
+              -c "$source" -o "build/$(basename "$source" .c).o"
+          done
+          "$cc" "${flags[@]}" -Ibuild/vendor \
+            -c build/vendor/system_LPC17xx.c -o build/system.o
+          "$cc" "${flags[@]}" -c build/vendor/startup_LPC17xx.S -o build/startup.o
+          "$cc" "${flags[@]}" --specs=nosys.specs -T build/lpc1768.ld -Wl,--gc-sections \
+            build/startup.o build/system.o build/board.o build/main.o build/safe_logic.o \
+            -o build/lpc1768.elf
+          arm-none-eabi-size build/lpc1768.elf
+          arm-none-eabi-nm build/lpc1768.elf > build/lpc1768.symbols
+          for handler in Reset_Handler SysTick_Handler TIMER0_IRQHandler EINT3_IRQHandler; do
+            grep -E " T ${handler}$" build/lpc1768.symbols
+          done
