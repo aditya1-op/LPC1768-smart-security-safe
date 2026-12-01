@@ -1,0 +1,11 @@
+build/
+Objects/
+Listings/
+*.uvguix.*
+*.axf
+*.hex
+*.o
+*.d
+*.crf
+*.map
+test_logic
